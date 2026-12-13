@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AI Mahkamah Live</title>
+<meta name="claude:search" content="Persekitaran 3D masa nyata sebuah mahkamah jenayah moden yang mewah, dibina dengan Three.js untuk siaran langsung menegak 9:16. Ia memaparkan pentas hakim, kerusi kulit, meja peguam, ruang juri yang besar, galeri penonton, chandelier dan lambang keadilan dari satu kamera tetap. Panel pembangunan membolehkan tukar paparan, kualiti grafik dan kecerahan.">
+<meta name="theme-color" content="#0c0806">
+<!-- PWA: pasang ke skrin utama Android, dibuka tanpa bar alamat Chrome -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mahkamah Live">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/avatars.css">
+<link rel="stylesheet" href="css/nametags.css">
+<link rel="stylesheet" href="css/speech.css">
+<link rel="stylesheet" href="css/brain.css">
+<link rel="stylesheet" href="css/live.css">
+<link rel="stylesheet" href="css/trial.css">
+<link rel="stylesheet" href="css/manager.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body class="mode-desktop">
+<main id="app">
+  <div id="stage">
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+
+    <div id="badge">
+      <span class="brand">AI Mahkamah Live</span>
+      <span class="live"><i></i>Sidang langsung</span>
+    </div>
+
+    <div id="safe" hidden>
+      <div class="z top">Info hos &amp; bilangan penonton</div>
+      <div class="z right">Butang TikTok</div>
+      <div class="z bottom">Komen &amp; hadiah</div>
+    </div>
+
+    <div id="loader">
+      <p class="title">AI Mahkamah Live</p>
+      <div class="bar"><i id="loadbar"></i></div>
+      <p id="loadtxt">Memuatkan enjin 3D…</p>
+    </div>
+  </div>
+
+  <aside id="panel" aria-label="Panel pembangunan">
+    <header>
+      <h1>AI Mahkamah Live</h1>
+      <p>Fasa 8 · Diuji Fasa 7 · Pengurus LIVE automatik dioptimumkan</p>
+    </header>
+
+    <section id="mgPanel">
+      <h2>Pengurus LIVE automatik · Fasa 7</h2>
+      <p class="hint">Aplikasi tidak boleh memulakan atau menamatkan TikTok LIVE. Ia bertindak balas kepada status sambungan dalam panel TikTok LIVE di bawah.</p>
+      <button type="button" class="mgauto" id="mgAuto" aria-pressed="false">AUTO MODE: OFF</button>
+      <div class="grid3">
+        <button type="button" class="btn" id="mgPause">PAUSE</button>
+        <button type="button" class="btn" id="mgResume">RESUME</button>
+        <button type="button" class="btn stop" id="mgEnd">END SESSION</button>
+      </div>
+      <p id="mgState" class="avstate">Mod auto mati</p>
+      <p id="mgConn" class="hint"></p>
+      <ul id="mgFlow" class="mgflow"></ul>
+
+      <h2 class="sub">Tetapan aliran</h2>
+      <div class="grid2">
+        <label class="field">Penonton minimum <input type="number" id="mgMinAud" min="1" inputmode="numeric"></label>
+        <label class="field">Tunggu maksimum (s) <input type="number" id="mgWait" min="0" inputmode="numeric"></label>
+        <label class="field">Sesi komen (s) <input type="number" id="mgComment" min="0" inputmode="numeric"></label>
+        <label class="field">Kes setiap sesi (0 = tiada had) <input type="number" id="mgCases" min="0" inputmode="numeric"></label>
+        <label class="field">Kutip cadangan (s) <input type="number" id="mgCollect" min="0" inputmode="numeric"></label>
+        <label class="field">Undian (s) <input type="number" id="mgVote" min="10" inputmode="numeric"></label>
+        <label class="field">Masa pemulihan sambungan (s) <input type="number" id="mgRecover" min="30" inputmode="numeric"></label>
+        <label class="field">Jangan ulang kes dalam N kes terakhir <input type="number" id="mgCooldown" min="0" inputmode="numeric"></label>
+      </div>
+      <label class="field">Senarai kes admin (satu setiap baris, digunakan apabila tiada cadangan penonton)
+        <textarea id="mgCases2" rows="4"></textarea>
+      </label>
+      <button type="button" class="btn gold wide" id="mgSave">Simpan tetapan</button>
+      <p id="mgSaved" class="avstate"></p>
+
+      <h2 class="sub">Laporan sesi</h2>
+      <button type="button" class="btn wide" id="mgShowReport">Papar / sorok laporan</button>
+      <div id="mgReportBox" hidden>
+        <pre id="mgReport" class="mgreport"></pre>
+        <button type="button" class="btn wide" id="mgCopy">Salin laporan</button>
+      </div>
+      <h2 class="sub">Ujian</h2>
+      <button type="button" class="btn wide" id="mgTest">Uji pengurus LIVE (simulasi)</button>
+      <ul id="mgTestOut" class="testout"></ul>
+    </section>
+
+    <section id="trPanel">
+      <h2>Perbicaraan automatik · Fasa 6</h2>
+      <p class="hint">Semua watak (Pendakwa Raya, Peguam Bela, Hakim Jemputan, Juri) ialah AI SIMULASI. Hujah adalah rekaan dan bukan keputusan mahkamah sebenar.</p>
+      <label class="field">Tajuk kes (kosong = pilih daripada cadangan penonton)
+        <input type="text" id="trTitle" maxlength="70" placeholder="contoh: Misteri Nasi Lemak Yang Hilang" autocomplete="off">
+      </label>
+      <p id="trWarn" class="hint warn" hidden>Tajuk ini mungkin merujuk perkara sebenar. Tandakan "kes sebenar" dan masukkan fakta bersumber, atau gunakan tajuk rekaan.</p>
+      <label class="row"><input type="checkbox" id="trReal"> Tajuk merujuk kes sebenar</label>
+      <div id="trFactsBox" hidden>
+        <label class="field">Fakta disahkan (satu setiap baris: fakta | sumber). Hanya fakta ini akan disebut sebagai FAKTA.
+          <textarea id="trFacts" rows="3" placeholder="Contoh fakta yang telah disemak | Nama sumber"></textarea>
+        </label>
+      </div>
+      <div class="grid3">
+        <label class="field">Undian (s) <input type="number" id="trVote" min="10" max="180" value="30" inputmode="numeric"></label>
+        <label class="field">Cadangan (s) <input type="number" id="trCollect" min="0" max="180" value="30" inputmode="numeric"></label>
+        <label class="field">Tempo <select id="trTempo"><option value="normal">Normal</option><option value="pantas">Pantas</option></select></label>
+      </div>
+      <label class="row"><input type="checkbox" id="trDummy" checked> Juri dummy turut mengundi (dilabel simulasi)</label>
+      <label class="row"><input type="checkbox" id="trLoop"> Teruskan ke kes seterusnya secara automatik</label>
+      <button type="button" class="btn gold big wide" id="trStart">MULA PERBICARAAN</button>
+      <div class="grid3">
+        <button type="button" class="btn" id="trPause">JEDA</button>
+        <button type="button" class="btn" id="trSkip">LANGKAU SESI</button>
+        <button type="button" class="btn stop" id="trStop">HENTIKAN</button>
+      </div>
+      <p id="trStatus" class="avstate">Sedia</p>
+      <h2 class="sub">Input simulasi</h2>
+      <div class="grid2">
+        <button type="button" class="btn" id="trSuggest">Cadangan kes</button>
+        <button type="button" class="btn" id="trAsk">Soalan galeri</button>
+        <button type="button" class="btn" id="trVote1">Undi juri: 1</button>
+        <button type="button" class="btn" id="trVote2">Undi juri: 2</button>
+      </div>
+      <button type="button" class="btn wide" id="trTest">Uji perbicaraan penuh (pantas, tanpa suara)</button>
+      <ul id="trTestOut" class="testout"></ul>
+      <h2 class="sub">Transkrip</h2>
+      <ul id="trLog" class="trlog"></ul>
+    </section>
+
+    <section id="lvPanel">
+      <h2>TikTok LIVE · Fasa 4</h2>
+      <div class="seg" id="lvSource">
+        <button type="button" data-src="backend">TikTok sebenar (backend)</button>
+        <button type="button" data-src="sim">Simulasi pelayar</button>
+      </div>
+      <p id="lvSrcNote" class="hint"></p>
+      <label class="field">Username TikTok pemilik LIVE
+        <input type="text" id="lvUser" maxlength="40" placeholder="contoh: akaun_anda" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="grid2">
+        <button type="button" class="btn gold big" id="lvConnect">CONNECT</button>
+        <button type="button" class="btn stop big" id="lvDisconnect">DISCONNECT</button>
+      </div>
+      <p id="lvStatus" class="lvstatus idle">Terputus</p>
+      <p id="lvMsg" class="hint"></p>
+      <dl class="cvinfo lvstats">
+        <dt>Penonton</dt><dd id="lvViewers">–</dd>
+        <dt>Like</dt><dd id="lvLikes">0</dd>
+        <dt>Komen</dt><dd id="lvCmts">0</dd>
+        <dt>Hadiah</dt><dd id="lvGiftsN">0</dd>
+        <dt>Coin</dt><dd id="lvCoins">0</dd>
+        <dt>Pendua diabaikan</dt><dd id="lvDups">0</dd>
+      </dl>
+
+      <div id="lvSimTools">
+        <h2 class="sub">Alat simulasi (bukan LIVE sebenar)</h2>
+        <button type="button" class="btn wide" id="lvFlow">Mula aliran rawak</button>
+        <label class="field">Username penonton ujian
+          <input type="text" id="lvSimUser" maxlength="24" placeholder="kosong = rawak" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">Komen ujian
+          <input type="text" id="lvSimText" maxlength="150" placeholder="contoh: Assalamualaikum hakim." autocomplete="off">
+        </label>
+        <button type="button" class="btn wide" id="lvSendComment">Hantar komen ujian</button>
+        <label class="field">Hadiah ujian
+          <select id="lvGift"></select>
+        </label>
+        <div class="grid2">
+          <button type="button" class="btn" id="lvSendGift">Hantar hadiah</button>
+          <button type="button" class="btn" id="lvGiftNoCoin">Hadiah tanpa nilai coin</button>
+          <button type="button" class="btn" id="lvStreak">Hadiah streak x8</button>
+          <button type="button" class="btn" id="lvJoin">Penonton masuk</button>
+          <button type="button" class="btn" id="lvDup">Komen pendua</button>
+          <button type="button" class="btn" id="lvDrop">Putus sambungan</button>
+          <button type="button" class="btn" id="lvEnd">LIVE tamat</button>
+        </div>
+      </div>
+
+      <h2 class="sub">Admin: peranan automatik · Fasa 5</h2>
+      <p class="hint">Ambang = jumlah coin terkumpul sepanjang LIVE. Kosong = belum ditetapkan. Selepas disimpan, semua pelantikan berjalan automatik.</p>
+      <div class="grid3">
+        <label class="field">Juri <input type="number" id="lvTJuri" min="0" inputmode="numeric"></label>
+        <label class="field">Peguam <input type="number" id="lvTPeguam" min="0" inputmode="numeric"></label>
+        <label class="field">Hakim <input type="number" id="lvTHakim" min="0" inputmode="numeric"></label>
+      </div>
+      <h2 class="sub">Katalog hadiah</h2>
+      <p class="hint">Coin data = nilai daripada TikTok (diutamakan). Coin admin hanya digunakan jika TikTok tidak memberi nilai. Kategori = peranan terus apabila hadiah itu diterima.</p>
+      <div class="scroll">
+        <table class="cattable">
+          <thead><tr><th>Hadiah</th><th>Coin data</th><th>Coin admin</th><th>Kategori</th></tr></thead>
+          <tbody id="lvCatalog"></tbody>
+        </table>
+      </div>
+      <div class="addgift">
+        <input type="text" id="lvNewGift" maxlength="40" placeholder="Nama hadiah (seperti dalam TikTok)" autocomplete="off">
+        <button type="button" class="btn" id="lvAddGift">Tambah</button>
+      </div>
+      <button type="button" class="btn wide" id="lvRefreshGifts">Muat semula senarai hadiah dikesan</button>
+      <label class="row"><input type="checkbox" id="lvSeat" checked> Masukkan penonton ke galeri mahkamah</label>
+      <label class="field">Lepaskan kerusi pengguna tidak aktif kepada senarai menunggu selepas (minit, kosong = tidak)
+        <input type="number" id="lvIdle" min="1" inputmode="numeric" placeholder="kosong">
+      </label>
+      <div class="grid2">
+        <button type="button" class="btn gold" id="lvSaveCfg">Simpan konfigurasi</button>
+        <button type="button" class="btn" id="lvExample">Isi contoh nilai ujian</button>
+      </div>
+
+      <h2 class="sub">Kerusi &amp; senarai menunggu</h2>
+      <div id="lvSeats" class="seats"></div>
+      <h2 class="sub">Peranan semasa</h2>
+      <ul id="lvUsers" class="lvfeed"></ul>
+      <h2 class="sub">Komen masuk</h2>
+      <ul id="lvComments" class="lvfeed"></ul>
+      <h2 class="sub">Hadiah masuk</h2>
+      <ul id="lvGifts" class="lvfeed"></ul>
+      <h2 class="sub">Log aktiviti</h2>
+      <ul id="lvLog" class="lvfeed log"></ul>
+      <div class="grid2">
+        <button type="button" class="btn stop" id="lvEndSession">Tamatkan sesi LIVE</button>
+        <button type="button" class="btn" id="lvReset">Kosongkan data sahaja</button>
+      </div>
+      <h2 class="sub">Ujian automatik (simulasi)</h2>
+      <button type="button" class="btn gold wide" id="lvAutoTest">Jalankan ujian automatik</button>
+      <ul id="lvTestOut" class="testout"></ul>
+    </section>
+
+    <section id="brPanel">
+      <h2>Otak AI Ketua Hakim · Fasa 3B</h2>
+      <p id="brMode" class="brmode sim">Menyemak backend…</p>
+      <label class="row"><input type="checkbox" id="brPreferAI" checked> Guna AI sebenar jika backend dikonfigurasi</label>
+      <button type="button" class="btn wide" id="brCheck">Semak semula backend AI</button>
+
+      <h2 class="sub">Komen penonton (ujian manual)</h2>
+      <label class="field">Nama pengguna
+        <input type="text" id="brUser" maxlength="24" placeholder="kosong = nama dummy rawak" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">Komen
+        <textarea id="brText" rows="2" maxlength="200" placeholder="Taip komen, tekan Enter untuk hantar"></textarea>
+      </label>
+      <button type="button" class="btn gold big wide" id="brSend">HANTAR KOMEN KEPADA AI</button>
+      <div class="chips">
+        <button type="button" class="chip" data-cmt="Assalamualaikum hakim.">Assalamualaikum hakim.</button>
+        <button type="button" class="chip" data-cmt="Hari ini kita bicara kes apa?">Hari ini kita bicara kes apa?</button>
+        <button type="button" class="chip" data-cmt="Saya nak cadangkan satu kes.">Saya nak cadangkan satu kes.</button>
+        <button type="button" class="chip" data-cmt="Kenapa penjenayah sanggup buat perkara macam ni?">Kenapa penjenayah sanggup buat perkara macam ni?</button>
+        <button type="button" class="chip" data-cmt="kes: Misteri Kunci Rumah Hilang">kes: Misteri Kunci Rumah Hilang</button>
+        <button type="button" class="chip" data-cmt="1">1 (undi cadangan 1)</button>
+        <button type="button" class="chip" data-cmt="Siapa hakim ni sebenarnya?">Siapa hakim ni sebenarnya?</button>
+      </div>
+
+      <h2 class="sub">Kendali sidang</h2>
+      <div class="grid2">
+        <button type="button" class="btn" data-cmd="open">Buka sidang</button>
+        <button type="button" class="btn" data-cmd="askCases">Minta cadangan kes</button>
+        <button type="button" class="btn" data-cmd="pickCase">Pilih kes (undi tertinggi)</button>
+        <button type="button" class="btn" data-cmd="hearing">Ulas kes</button>
+        <button type="button" class="btn" data-cmd="idle">Isi masa senyap</button>
+        <button type="button" class="btn" data-cmd="adjourn">Tangguh sidang</button>
+      </div>
+      <label class="row"><input type="checkbox" id="brJoins" checked> Umumkan nama penonton yang masuk</label>
+      <label class="row"><input type="checkbox" id="brAuto"> Komen automatik daripada penonton dummy</label>
+      <div class="grid2">
+        <button type="button" class="btn stop" id="brStop">HENTIKAN</button>
+        <button type="button" class="btn" id="brReset">Reset memori sesi</button>
+      </div>
+
+      <dl class="cvinfo">
+        <dt>Fasa</dt><dd id="brPhase">–</dd>
+        <dt>Kes semasa</dt><dd id="brCase">–</dd>
+        <dt>Memori</dt><dd id="brStats">–</dd>
+      </dl>
+      <h2 class="sub">Cadangan kes</h2>
+      <ul id="brSugg" class="brsugg"></ul>
+      <h2 class="sub">Log perbualan</h2>
+      <ul id="brLog" class="brlog"></ul>
+    </section>
+
+    <section id="cvPanel">
+      <h2>Uji suara Ketua Hakim · Fasa 3A</h2>
+      <button type="button" class="btn gold big wide" id="cvPlay">UJI SUARA KETUA HAKIM</button>
+      <div class="grid2">
+        <button type="button" class="btn stop big" id="cvStop">HENTIKAN SUARA</button>
+        <button type="button" class="btn big" id="cvReplay">UJI SEMULA</button>
+      </div>
+      <p id="cvState" class="avstate">Sedia</p>
+      <dl id="cvInfo" class="cvinfo"></dl>
+      <details class="cvlist">
+        <summary>Senarai suara pada peranti ini</summary>
+        <ul id="cvList"></ul>
+      </details>
+    </section>
+
+    <section id="spPanel">
+      <h2>Suara &amp; percakapan · Fasa 3</h2>
+      <label class="field">Penutur
+        <select id="spWho"></select>
+      </label>
+      <label class="field">Ayat untuk diuji
+        <textarea id="spText" rows="3" maxlength="600"></textarea>
+      </label>
+      <div class="grid2">
+        <button type="button" class="btn gold big" id="spPlay">PLAY</button>
+        <button type="button" class="btn stop big" id="spStop">STOP</button>
+      </div>
+      <button type="button" class="btn wide" id="spDemo">Demo sidang (beberapa watak bergilir)</button>
+      <p id="spStatus" class="avstate">Sedia</p>
+
+      <label class="field">Suara
+        <select id="spVoice"></select>
+      </label>
+      <p id="spVoiceInfo" class="hint">Memuatkan senarai suara…</p>
+      <label class="row"><input type="checkbox" id="spMale"> Gunakan suara lelaki untuk semua watak</label>
+      <label class="field">Kelantangan <output id="spVolOut">100%</output>
+        <input type="range" id="spVol" min="0" max="1" step="0.05" value="1">
+      </label>
+      <label class="field">Kelajuan <output id="spRateOut">1.0x</output>
+        <input type="range" id="spRate" min="0.6" max="1.6" step="0.1" value="1">
+      </label>
+    </section>
+
+    <section id="avPanel">
+      <h2>Ujian avatar · Fasa 2</h2>
+      <label class="row"><input type="checkbox" id="avWalkIn" checked> Masuk dengan berjalan melalui pintu</label>
+      <div class="grid2">
+        <button type="button" class="btn" data-spawn="chief">Ketua Hakim</button>
+        <button type="button" class="btn" data-spawn="guest">Hakim Jemputan</button>
+        <button type="button" class="btn" data-spawn="lawyerM">Peguam lelaki</button>
+        <button type="button" class="btn" data-spawn="lawyerF">Peguam perempuan</button>
+        <button type="button" class="btn" data-spawn="juror">Juri +1</button>
+        <button type="button" class="btn" data-spawn="jury-all">Isi semua juri</button>
+      </div>
+      <label class="field">Kerusi hakim jemputan
+        <select id="avGuestSeat">
+          <option value="0">Tempat khas</option>
+          <option value="1">Hakim I</option>
+          <option value="2">Hakim II</option>
+          <option value="3">Hakim III</option>
+          <option value="4">Hakim IV</option>
+        </select>
+      </label>
+
+      <h2 class="sub">Nama terapung</h2>
+      <label class="field">Username viewer (kosong = nama dummy rawak)
+        <input type="text" id="avUser" maxlength="24" placeholder="contoh: aiman_99" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="row"><input type="checkbox" id="tagToggle" checked> Papar nama di atas kepala</label>
+      <label class="field">Nama juri &amp; penonton
+        <select id="tagMode">
+          <option value="rotate">Bergilir (elak bertindih)</option>
+          <option value="all">Keutamaan tetap</option>
+          <option value="none">Sorok</option>
+        </select>
+      </label>
+      <div class="grid2">
+        <button type="button" class="btn" id="simLive">Mula simulasi LIVE</button>
+        <button type="button" class="btn" id="simJoin">Viewer masuk</button>
+        <button type="button" class="btn" id="simLeave">Viewer keluar</button>
+        <button type="button" class="btn" id="renameSel">Tukar nama terpilih</button>
+      </div>
+      <p id="simInfo" class="avstate">Simulasi berhenti</p>
+
+      <h2 class="sub">Kawal avatar</h2>
+      <select id="avSelect" aria-label="Avatar dipilih"></select>
+      <p id="avState" class="avstate">–</p>
+      <div class="grid3">
+        <button type="button" class="btn" data-act="idle">Idle</button>
+        <button type="button" class="btn" data-act="walk">Berjalan</button>
+        <button type="button" class="btn" data-act="enter">Masuk</button>
+        <button type="button" class="btn" data-act="sit">Duduk</button>
+        <button type="button" class="btn" data-act="stand">Berdiri</button>
+        <button type="button" class="btn" data-act="talk">Bercakap</button>
+        <button type="button" class="btn" data-act="gesture:raise">Angkat tangan</button>
+        <button type="button" class="btn" data-act="gesture:silence">Minta diam</button>
+        <button type="button" class="btn" data-act="gesture:point">Tunjuk</button>
+        <button type="button" class="btn" data-act="react:nod">Angguk</button>
+        <button type="button" class="btn" data-act="react">Reaksi</button>
+        <button type="button" class="btn" data-act="argue">Berhujah</button>
+      </div>
+      <button type="button" class="btn gold wide" data-act="gavel">Ketuk tukul (G)</button>
+      <div class="grid2">
+        <button type="button" class="btn" data-act="stop">Hentikan</button>
+        <button type="button" class="btn" data-act="pause">Jeda</button>
+      </div>
+
+      <h2 class="sub">Juri &amp; penonton</h2>
+      <div class="grid2">
+        <button type="button" class="btn" data-crowd="jury:raise">Juri angkat tangan</button>
+        <button type="button" class="btn" data-crowd="jury:react">Juri bereaksi</button>
+        <button type="button" class="btn" data-crowd="gallery:react">Penonton bereaksi</button>
+        <button type="button" class="btn" data-crowd="all:clap">Semua bertepuk</button>
+      </div>
+      <button type="button" class="btn wide" id="avReset">Buang semua watak utama</button>
+    </section>
+
+    <section>
+      <h2>Paparan</h2>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="live">TikTok Live 9:16</button>
+        <button type="button" data-mode="desktop">Desktop</button>
+      </div>
+      <button type="button" class="btn gold wide" id="pwaInstall" hidden>Pasang aplikasi (tanpa bar alamat)</button>
+      <button type="button" class="btn wide" id="fsBtn" hidden>Skrin penuh</button>
+      <p id="pwaState" class="hint"></p>
+    </section>
+
+    <section>
+      <h2>Kualiti grafik</h2>
+      <div class="seg" id="qSeg">
+        <button type="button" data-q="low">Rendah</button>
+        <button type="button" data-q="medium">Sederhana</button>
+        <button type="button" data-q="high">Tinggi</button>
+      </div>
+      <label class="row"><input type="checkbox" id="autoRes" checked> Resolusi automatik untuk FPS stabil</label>
+    </section>
+
+    <section>
+      <h2>Kecerahan <output id="expOut">1.00</output></h2>
+      <input type="range" id="exposure" min="0.6" max="1.8" step="0.05" value="1.1">
+    </section>
+
+    <section>
+      <h2>Alat</h2>
+      <label class="row"><input type="checkbox" id="safeToggle"> Tunjuk zon UI TikTok</label>
+      <label class="row"><input type="checkbox" id="badgeToggle" checked> Lencana "AI Mahkamah Live"</label>
+      <button type="button" id="hideBtn" class="wide">Sorok panel (H)</button>
+    </section>
+
+    <section class="stats">
+      <h2>Prestasi</h2>
+      <dl>
+        <dt>FPS</dt><dd id="sFps">–</dd>
+        <dt>Draw call</dt><dd id="sCalls">–</dd>
+        <dt>Segi tiga</dt><dd id="sTris">–</dd>
+        <dt>Resolusi</dt><dd id="sRes">–</dd>
+      </dl>
+    </section>
+
+    <footer>Kamera tetap · Tanpa API · Kekunci: L, D, 1–3, S, H, G (tukul), T (Ketua Hakim bercakap)</footer>
+  </aside>
+</main>
+
+<button type="button" id="gear" aria-label="Buka panel">Panel</button>
+
+<script src="js/boot.js"></script>
+<script src="js/pwa.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

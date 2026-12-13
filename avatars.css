@@ -1,0 +1,21 @@
+/* Panel ujian avatar (Fasa 2) */
+#avPanel h2.sub { margin-top: 16px; }
+.grid2, .grid3 { display: grid; gap: 6px; margin-top: 6px; }
+.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.btn {
+  min-height: 42px; padding: 4px 6px;
+  font: 600 12.5px/1.2 Inter, sans-serif; color: var(--ink);
+  background: #241911; border: 1px solid var(--line); border-radius: 9px;
+  cursor: pointer;
+}
+.btn:active { background: #3a2a1c; }
+.btn.gold { background: var(--gold); color: #1b120a; border-color: var(--gold); }
+.btn.wide { width: 100%; margin-top: 6px; }
+.field { display: grid; gap: 4px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+#avPanel select, #avPanel input[type=text] {
+  width: 100%; min-height: 44px; padding: 0 10px;
+  font: 16px Inter, sans-serif; color: var(--ink);
+  background: #0d0907; border: 1px solid var(--line); border-radius: 9px;
+}
+.avstate { margin: 6px 0 0; min-height: 20px; font-size: 13px; color: var(--gold); }

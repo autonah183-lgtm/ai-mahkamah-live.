@@ -1,0 +1,20 @@
+{
+  "name": "AI Mahkamah Live",
+  "short_name": "Mahkamah Live",
+  "description": "Mahkamah jenayah 3D interaktif untuk TikTok LIVE menegak 9:16.",
+  "id": "./",
+  "start_url": "./index.html?sumber=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0806",
+  "theme_color": "#0c0806",
+  "lang": "ms",
+  "dir": "ltr",
+  "categories": ["entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

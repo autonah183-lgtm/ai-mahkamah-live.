@@ -1,0 +1,17 @@
+{
+  "name": "ai-mahkamah-live",
+  "version": "0.8.1",
+  "private": true,
+  "type": "module",
+  "description": "Mahkamah 3D untuk TikTok LIVE dengan Ketua Hakim AI",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node server/live/selftest.js && node tests/roles.test.js && node tests/trial.test.js && node tests/manager.test.js && node tests/view.test.js && node tests/security.test.js && node tests/pwa.test.js && node tests/e2e.test.js && node --expose-gc tests/stress.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^2.4.0"
+  }
+}

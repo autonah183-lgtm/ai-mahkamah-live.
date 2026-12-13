@@ -1,0 +1,33 @@
+/* Fasa 7: cip status pengurus LIVE & panel */
+#livechip {
+  position: absolute; left: 50%; top: 19%; transform: translateX(-50%); z-index: 6; pointer-events: none;
+  padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+  font: 700 12px/1.2 Inter, sans-serif; letter-spacing: 0.03em;
+  background: rgba(10, 7, 5, 0.82); color: #f1cf7e; border: 1px solid rgba(217, 176, 98, 0.7);
+}
+body.mode-desktop #livechip { top: 62px; }
+#livechip.open { background: rgba(31, 94, 58, 0.9); color: #fff; border-color: #6fd39a; }
+#livechip.down { background: rgba(140, 28, 36, 0.92); color: #fff; border-color: #ff8a8a; animation: chipblink 1.4s infinite; }
+#livechip.paused { background: rgba(60, 60, 60, 0.92); color: #fff; border-color: #aaa; animation: none; }
+@keyframes chipblink { 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { #livechip.down { animation: none; } }
+body.trial-on #livechip { display: none; }
+
+#mgPanel input[type=number], #mgPanel textarea {
+  width: 100%; min-height: 44px; padding: 8px 10px; font: 16px/1.3 Inter, sans-serif; color: var(--ink);
+  background: #0d0907; border: 1px solid var(--line); border-radius: 9px;
+}
+.mgauto { width: 100%; min-height: 52px; font: 800 16px Inter, sans-serif; border-radius: 10px; cursor: pointer; border: 2px solid var(--line); background: #241911; color: var(--ink); }
+.mgauto.on { background: #1f5e3a; border-color: #6fd39a; color: #fff; }
+.mgflow { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 12.5px; }
+.mgflow li { padding: 4px 8px; border-radius: 6px; color: var(--muted); border: 1px solid transparent; }
+.mgflow li.now { color: #fff; background: #3a2a1c; border-color: var(--gold); font-weight: 700; }
+.mgflow li.down { color: #fff; background: #5a1a1f; border-color: #ff8a8a; }
+.mgreport { white-space: pre-wrap; font: 12px/1.45 ui-monospace, Menlo, monospace; background: #0d0907; border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-height: 260px; overflow: auto; margin: 6px 0 0; }
+
+/* Fasa 8: medan tetapan sejajar walaupun label dua baris */
+#mgPanel .grid2 .field { grid-template-rows: 1fr auto; align-items: end; }
+
+/* Fasa 8: kawalan manual dikunci semasa AUTO MODE */
+body.auto-on .auto-lock { opacity: .45; }
+body.auto-on .auto-lock::after { content: ' (dikunci: AUTO)'; font-size: 11px; }

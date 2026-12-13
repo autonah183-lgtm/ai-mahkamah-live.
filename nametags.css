@@ -1,0 +1,52 @@
+/* Nama terapung di atas kepala avatar */
+#nametags {
+  --ts: 1;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+#nametags .tag {
+  position: absolute; left: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: calc(2px * var(--ts)) calc(7px * var(--ts));
+  max-width: calc(170px * var(--ts));
+  background: rgba(10, 7, 5, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: calc(7px * var(--ts));
+  color: #fff;
+  font: 600 calc(11px * var(--ts))/1.2 Inter, system-ui, sans-serif;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+#nametags .tag span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#nametags .tag b {
+  font: 700 calc(9.5px * var(--ts))/1.1 Cinzel, Georgia, serif;
+  letter-spacing: 0.03em;
+  padding: 1px calc(5px * var(--ts));
+  border-radius: 4px;
+  text-shadow: none;
+}
+#nametags .tag.off { opacity: 0; visibility: hidden; }
+
+/* Garis penunjuk apabila label dianjak ke atas untuk elak bertindih */
+#nametags .tag.lifted::after {
+  content: ''; position: absolute; left: 50%; top: 100%;
+  width: 1px; height: calc(10px * var(--ts));
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* Mengikut peranan */
+#nametags .chief { background: rgba(20, 12, 4, 0.72); border-color: rgba(217, 176, 98, 0.85); }
+#nametags .chief b { background: none; color: #f1cf7e; font-size: calc(12.5px * var(--ts)); padding: 1px 2px; }
+#nametags .guest { border-color: rgba(110, 150, 240, 0.8); }
+#nametags .guest b { background: #2a4f9a; color: #fff; }
+#nametags .lawyer { border-color: rgba(200, 90, 90, 0.75); }
+#nametags .lawyer b { background: #7a1d24; color: #fff; }
+#nametags .juror { border-left: 3px solid #36b3a0; font-size: calc(10px * var(--ts)); }
+#nametags .crowd {
+  background: rgba(10, 7, 5, 0.42);
+  font-size: calc(9.5px * var(--ts)); font-weight: 500;
+}
